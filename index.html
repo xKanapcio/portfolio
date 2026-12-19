@@ -20,6 +20,62 @@
         * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
         body { background: var(--bg); color: var(--accent); font-family: 'Inter', sans-serif; scroll-behavior: smooth; overflow-x: hidden; }
 
+        /* --- EKRAN ŁADOWANIA (PRELOADER) --- */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-avatar {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            filter: grayscale(1) contrast(1.1);
+            border: 1px solid #222;
+            margin-bottom: 25px;
+            animation: pulseAvatar 1.5s infinite alternate;
+        }
+        @keyframes pulseAvatar {
+            from { transform: scale(0.98); border-color: #222; }
+            to { transform: scale(1.02); border-color: #555; }
+        }
+        .loader-text {
+            font-family: 'Monument Extended', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+        .loader-bar-wrap {
+            width: 220px;
+            height: 2px;
+            background: #1a1a1a;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .loader-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.1s linear;
+        }
+        .loader-percent {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            font-family: 'Monument Extended', sans-serif;
+        }
+
+        /* --- RESZTA STRONY --- */
         nav {
             position: fixed; top: 0; width: 100%; padding: 25px 5%;
             display: flex; justify-content: space-between; align-items: center;
@@ -41,7 +97,7 @@
             text-decoration: none; color: var(--text-gray); font-family: 'Monument Extended', sans-serif;
             font-size: 0.8rem; transition: 0.3s; white-space: nowrap;
         }
-        .tabs-nav a:hover, .tabs-nav a.active { color: white; }
+        .tabs-nav a:hover { color: white; }
 
         .tab-content { display: none; animation: fadeIn 0.6s ease forwards; }
         
@@ -57,7 +113,6 @@
             display: grid; 
         }
 
-        /* Podświetlenie aktywnego linku w menu */
         body:not(:has(:target)) .tabs-nav a[href="#miniaturki"],
         body:has(#miniaturki:target) .tabs-nav a[href="#miniaturki"],
         body:has(#avatary:target) .tabs-nav a[href="#avatary"],
@@ -103,6 +158,15 @@
     </style>
 </head>
 <body>
+
+    <div id="preloader">
+        <img src="gotowa.png" alt="Kanapcio" class="loader-avatar">
+        <div class="loader-text">KANAPCIO</div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar" id="loader-bar"></div>
+        </div>
+        <div class="loader-percent" id="loader-percent">0%</div>
+    </div>
 
     <nav>
         <div class="logo">KANAPCIO</div>
@@ -164,7 +228,7 @@
                 <div class="work-desc">Avatar #01</div>
             </div>
             <div class="work-item">
-                <img src="https://i.imgur.com/iQ2iXcQ.png" alt="A 2">
+                <img src="https://i.imgur.com/EFp9IpX.png" alt="A 2">
                 <div class="work-desc">Avatar #02</div>
             </div>
         </div>
@@ -198,4 +262,48 @@
             </div>
             <div class="work-item">
                 <img src="https://i.imgur.com/lPtBY5r.png" alt="BM 2">
-                <div class="work-desc">
+                <div class="work-desc">Banner Minecraft #02</div>
+            </div>
+        </div>
+
+        <div id="embedy" class="tab-content gallery">
+            <div class="work-item">
+                <img src="https://i.imgur.com/iHbKUb4.png" alt="E 1">
+                <div class="work-desc">Embed #01</div>
+            </div>
+            <div class="work-item">
+                <img src="https://i.imgur.com/TUV0stz.png" alt="E 2">
+                <div class="work-desc">Embed #02</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p style="color: #444; margin-bottom: 20px;">LET'S CONNECT</p>
+        <a href="mailto:kanapcio.biznes@gmail.com" class="contact-link">kanapcio.biznes@gmail.com</a>
+        <p>Discord: <strong>kanapcio.</strong></p>
+    </footer>
+
+    <script>
+        let progress = 0;
+        const bar = document.getElementById('loader-bar');
+        const percent = document.getElementById('loader-percent');
+        const preloader = document.getElementById('preloader');
+
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 8) + 3;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                setTimeout(() => {
+                    preloader.classList.add('hidden');
+                }, 300);
+            }
+            bar.style.width = progress + '%';
+            percent.textContent = progress + '%';
+        }, 40);
+    </script>
+
+</body>
+</html>
