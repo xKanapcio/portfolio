@@ -15,10 +15,10 @@
         :root {
             --bg: #050505;
             --accent: #ffffff;
-            --card-bg: #111111;
+            --card-bg: #0e0e0e;
             --text-gray: #666;
             --border: #1a1a1a;
-            --transition: all 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,75 +35,45 @@
             body, a, button, .work-item, .copy-discord { cursor: none; }
         }
 
-        /* --- TŁO SIATKI, ZIARNA I POŚWIATY --- */
+        /* --- STATYCZNA SIATKA W TLE (ZERO LAGÓW) --- */
         .ambient-bg {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 0;
             background-image:
-                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+                linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
             background-size: 64px 64px;
-            animation: gridDrift 28s linear infinite;
-            mask-image: radial-gradient(circle at 50% 25%, black 15%, transparent 80%);
-        }
-        .grain-overlay {
-            position: fixed;
-            inset: -50%;
-            width: 200%;
-            height: 200%;
-            pointer-events: none;
-            z-index: 2;
-            opacity: 0.035;
-            background-image: radial-gradient(#fff 0.7px, transparent 0.7px);
-            background-size: 3px 3px;
-            animation: grainShift 0.35s steps(2) infinite;
-        }
-        @keyframes grainShift {
-            0% { transform: translate(0, 0); }
-            50% { transform: translate(-2%, 1%); }
-            100% { transform: translate(1%, -2%); }
-        }
-        .ambient-glow {
-            position: fixed;
-            width: 520px;
-            height: 520px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.075) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-            transform: translate(-50%, -50%);
-            filter: blur(24px);
-        }
-        @keyframes gridDrift {
-            from { background-position: 0 0, 0 0; }
-            to { background-position: 64px 64px, 64px 64px; }
+            -webkit-mask-image: radial-gradient(circle at 50% 25%, black 20%, transparent 80%);
+            mask-image: radial-gradient(circle at 50% 25%, black 20%, transparent 80%);
         }
 
-        /* --- KURSOR Z ETYKIETĄ --- */
+        /* --- LEKKI KURSOR GPU --- */
         .cursor-dot, .cursor-ring {
             position: fixed;
             top: 0; left: 0;
             pointer-events: none;
             z-index: 10001;
             border-radius: 50%;
-            transform: translate(-50%, -50%);
             opacity: 0;
-            transition: opacity 0.25s ease, width 0.28s cubic-bezier(0.23, 1, 0.32, 1), height 0.28s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.25s ease, background 0.25s ease;
+            will-change: transform;
+            transition: opacity 0.2s ease, width 0.25s var(--ease), height 0.25s var(--ease), background 0.2s ease, border-color 0.2s ease;
         }
         .cursor-dot {
             width: 7px; height: 7px;
+            margin: -3.5px 0 0 -3.5px;
             background: var(--accent);
         }
         .cursor-ring {
             width: 34px; height: 34px;
+            margin: -17px 0 0 -17px;
             border: 1px solid rgba(255,255,255,0.45);
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Monument Extended', sans-serif;
-            font-size: 0.45rem;
+            font-size: 0.44rem;
             letter-spacing: 1px;
             color: #000;
             overflow: hidden;
@@ -111,18 +81,20 @@
         body.cursor-active .cursor-dot,
         body.cursor-active .cursor-ring { opacity: 1; }
         body.cursor-hover .cursor-ring {
-            width: 54px; height: 54px;
+            width: 52px; height: 52px;
+            margin: -26px 0 0 -26px;
             border-color: var(--accent);
             background: rgba(255,255,255,0.08);
         }
         body.cursor-label .cursor-dot { opacity: 0; }
         body.cursor-label .cursor-ring {
-            width: 76px; height: 76px;
+            width: 74px; height: 74px;
+            margin: -37px 0 0 -37px;
             background: #ffffff;
             border-color: #ffffff;
         }
         @media (pointer: coarse) {
-            .cursor-dot, .cursor-ring, .ambient-glow { display: none; }
+            .cursor-dot, .cursor-ring { display: none; }
         }
 
         /* --- PASEK POSTĘPU --- */
@@ -130,10 +102,12 @@
             position: fixed;
             top: 0; left: 0;
             height: 2px;
-            width: 0%;
+            width: 100%;
             background: var(--accent);
             z-index: 2000;
-            box-shadow: 0 0 12px rgba(255,255,255,0.6);
+            transform-origin: left;
+            transform: scaleX(0);
+            will-change: transform;
         }
 
         /* --- PRELOADER --- */
@@ -146,21 +120,21 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: opacity 0.5s var(--ease), visibility 0.5s var(--ease), transform 0.6s var(--ease);
         }
         #preloader.hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: scale(1.03);
+            transform: translateY(-16px);
         }
         .loader-avatar {
-            width: 140px; height: 140px;
+            width: 132px; height: 132px;
             object-fit: cover;
             filter: grayscale(1) contrast(1.1);
             border: 1px solid #222;
-            margin-bottom: 25px;
-            animation: pulseAvatar 1.5s infinite alternate;
+            margin-bottom: 24px;
+            animation: pulseAvatar 1.4s infinite alternate ease-in-out;
         }
         @keyframes pulseAvatar {
             from { transform: scale(0.98); border-color: #222; }
@@ -170,7 +144,7 @@
             font-family: 'Monument Extended', sans-serif;
             font-size: 0.9rem;
             letter-spacing: 3px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
         .loader-bar-wrap {
             width: 220px; height: 2px;
@@ -179,9 +153,11 @@
             margin-bottom: 10px;
         }
         .loader-bar {
-            width: 0%; height: 100%;
+            width: 100%; height: 100%;
             background: var(--accent);
-            transition: width 0.12s linear;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.1s linear;
         }
         .loader-percent {
             font-size: 0.75rem;
@@ -193,23 +169,37 @@
         nav {
             position: fixed; top: 0; width: 100%; padding: 18px 5%;
             display: flex; justify-content: space-between; align-items: center;
-            z-index: 1000; background: rgba(5, 5, 5, 0.82); backdrop-filter: blur(12px);
+            z-index: 1000; background: rgba(5, 5, 5, 0.94);
             border-bottom: 1px solid var(--border);
+            transition: padding 0.3s var(--ease), border-color 0.3s ease;
+        }
+        nav.scrolled {
+            padding: 13px 5%;
+            border-bottom-color: #262626;
         }
         .logo-wrap { display: flex; align-items: center; gap: 12px; }
         .nav-avatar {
             width: 34px; height: 34px; object-fit: cover;
             filter: grayscale(1) contrast(1.15); border: 1px solid #2a2a2a;
-            transition: transform 0.35s ease, border-color 0.35s ease;
+            transition: transform 0.35s var(--ease), border-color 0.35s ease;
         }
-        .logo-wrap:hover .nav-avatar { transform: rotate(-6deg) scale(1.06); border-color: #777; }
+        .logo-wrap:hover .nav-avatar { transform: rotate(-8deg) scale(1.08); border-color: #777; }
         .logo { font-family: 'Monument Extended', sans-serif; font-size: 1.1rem; letter-spacing: 2px; }
+        .nav-quick {
+            font-family: 'Monument Extended', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: #777;
+            text-decoration: none;
+            transition: color 0.25s ease, transform 0.25s var(--ease);
+        }
+        .nav-quick:hover { color: #fff; transform: translateY(-1px); }
 
         /* --- HERO --- */
         header {
             position: relative; z-index: 1;
-            min-height: 60vh; display: flex; align-items: center; justify-content: space-between;
-            gap: 48px; padding: 40px 10%; margin-top: 80px;
+            min-height: 58vh; display: flex; align-items: center; justify-content: space-between;
+            gap: 48px; padding: 44px 10% 34px; margin-top: 76px;
         }
         .hero-text { flex: 1; min-width: 0; }
         h1 {
@@ -221,16 +211,16 @@
         .hero-line {
             display: inline-block;
             opacity: 0;
-            transform: translateY(28px);
-            animation: heroReveal 0.9s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            transform: translateY(26px);
+            animation: heroReveal 0.85s var(--ease) forwards;
         }
-        .hero-line:nth-child(1) { animation-delay: 0.25s; }
-        .hero-line:nth-child(3) { animation-delay: 0.4s; }
+        .hero-line:nth-child(1) { animation-delay: 0.2s; }
+        .hero-line:nth-child(3) { animation-delay: 0.34s; }
         .hero-sub {
             color: #777;
             opacity: 0;
             transform: translateY(14px);
-            animation: heroReveal 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.55s forwards;
+            animation: heroReveal 0.8s var(--ease) 0.48s forwards;
         }
         @keyframes heroReveal {
             to { opacity: 1; transform: translateY(0); }
@@ -239,24 +229,77 @@
         .hero-avatar-box {
             flex-shrink: 0; width: clamp(210px, 24vw, 320px); aspect-ratio: 1 / 1;
             background: var(--card-bg); border: 1px solid #222; overflow: hidden;
-            position: relative; transition: border-color 0.35s ease, transform 0.25s ease-out;
+            position: relative;
             opacity: 0;
-            animation: heroReveal 1s cubic-bezier(0.23, 1, 0.32, 1) 0.35s forwards;
+            animation: heroReveal 0.9s var(--ease) 0.3s forwards;
+            transition: border-color 0.35s ease;
         }
+        .hero-avatar-box::before,
         .hero-avatar-box::after {
             content: "";
             position: absolute;
-            inset: 0;
-            background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%);
-            transform: translateX(-140%);
-            transition: transform 0.85s ease;
+            width: 14px; height: 14px;
+            border-color: #fff;
+            border-style: solid;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.35s var(--ease);
+            z-index: 2;
+            pointer-events: none;
         }
-        .hero-avatar-box:hover::after { transform: translateX(140%); }
-        .hero-avatar-box:hover { border-color: #666; }
+        .hero-avatar-box::before {
+            top: 10px; left: 10px;
+            border-width: 1px 0 0 1px;
+            transform: translate(-6px, -6px);
+        }
+        .hero-avatar-box::after {
+            bottom: 10px; right: 10px;
+            border-width: 0 1px 1px 0;
+            transform: translate(6px, 6px);
+        }
+        .hero-avatar-box:hover::before,
+        .hero-avatar-box:hover::after {
+            opacity: 0.85;
+            transform: translate(0, 0);
+        }
+        .hero-avatar-box:hover { border-color: #555; }
         .hero-avatar-box img {
             width: 100%; height: 100%; object-fit: cover; display: block;
             filter: grayscale(1) contrast(1.15);
-            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: transform 0.55s var(--ease);
+        }
+        .hero-avatar-box:hover img { transform: scale(1.04); }
+
+        /* --- MARQUEE PASEK --- */
+        .marquee {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 13px 0;
+            margin-bottom: 46px;
+            background: #070707;
+            user-select: none;
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 36px;
+            will-change: transform;
+            animation: marqueeRun 26s linear infinite;
+        }
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+        .marquee span {
+            font-family: 'Monument Extended', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: #4f4f4f;
+            white-space: nowrap;
+        }
+        .marquee span b { color: #888; font-weight: 400; }
+        @keyframes marqueeRun {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
         }
 
         /* --- GALERIA I ZAKŁADKI --- */
@@ -280,16 +323,19 @@
             position: relative;
             text-decoration: none; color: var(--text-gray);
             font-family: 'Monument Extended', sans-serif;
-            font-size: 0.78rem; transition: color 0.3s ease, transform 0.3s ease;
+            font-size: 0.78rem;
+            transition: color 0.25s ease, transform 0.25s var(--ease);
             white-space: nowrap;
         }
         .tabs-nav a:hover, .tabs-nav a.active { color: white; transform: translateY(-1px); }
         .tab-indicator {
             position: absolute;
             bottom: 0; left: 0;
-            height: 2px; width: 0;
+            height: 2px; width: 100px;
             background: var(--accent);
-            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), width 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-origin: left;
+            will-change: transform;
+            transition: transform 0.38s var(--ease);
         }
         .tab-counter {
             font-family: 'Monument Extended', sans-serif;
@@ -297,12 +343,17 @@
             color: #555;
             padding-bottom: 18px;
             white-space: nowrap;
+            transition: transform 0.25s var(--ease), color 0.25s ease;
         }
+        .tab-counter.bump { transform: scale(1.12); color: #fff; }
 
         .tab-content { display: none; }
-        .tab-content.is-active { display: grid; animation: tabSwap 0.45s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .tab-content.is-active {
+            display: grid;
+            animation: tabSwap 0.4s var(--ease) forwards;
+        }
         @keyframes tabSwap {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -317,39 +368,39 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transform-style: preserve-3d;
-            transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease-out;
-            opacity: 0;
-            transform: translateY(24px);
             position: relative;
-        }
-        .work-item::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(350px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.08), transparent 60%);
             opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
-            z-index: 2;
+            transform: translateY(24px) scale(0.985);
+            will-change: transform, opacity;
+            transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.3s ease;
         }
-        .work-item:hover::before { opacity: 1; }
         .work-item.revealed {
             opacity: 1;
-            transform: translateY(0);
-            transition: opacity 0.65s cubic-bezier(0.23, 1, 0.32, 1), transform 0.65s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            transform: translateY(0) scale(1);
         }
         .work-item:hover {
             border-color: #555;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+            transform: translateY(-6px) scale(1);
         }
         .work-img-wrap { overflow: hidden; position: relative; }
+        .work-img-wrap::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%);
+            transform: translateX(-130%);
+            transition: transform 0.7s var(--ease);
+            pointer-events: none;
+        }
+        .work-item:hover .work-img-wrap::after { transform: translateX(130%); }
+
         .work-item img {
             width: 100%; height: auto; display: block;
             filter: grayscale(1);
-            transition: filter 0.45s ease, transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: filter 0.4s ease, transform 0.55s var(--ease);
         }
-        .work-item:hover img { filter: grayscale(0); transform: scale(1.04); }
+        .work-item:hover img { filter: grayscale(0); transform: scale(1.045); }
+
         .work-desc {
             padding: 15px 18px;
             font-size: 0.78rem;
@@ -359,11 +410,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: color 0.3s ease;
         }
+        .work-item:hover .work-desc { color: #ccc; }
         .work-desc::after {
             content: "↗";
             color: #444;
-            transition: transform 0.3s ease, color 0.3s ease;
+            transition: transform 0.3s var(--ease), color 0.3s ease;
         }
         .work-item:hover .work-desc::after {
             color: #fff;
@@ -374,8 +427,7 @@
         .lightbox {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.94);
             z-index: 9000;
             display: flex;
             flex-direction: column;
@@ -384,26 +436,42 @@
             padding: 28px;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
         .lightbox.open { opacity: 1; visibility: visible; }
         .lightbox img {
             max-width: min(92vw, 1180px);
-            max-height: 78vh;
+            max-height: 76vh;
             border: 1px solid #333;
-            transform: scale(0.94);
-            transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            transform: scale(0.95);
+            transition: transform 0.3s var(--ease), opacity 0.2s ease;
         }
         .lightbox.open img { transform: scale(1); }
+        .lightbox.switching img { opacity: 0.35; transform: scale(0.97); }
+        .lightbox-bar {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
         .lightbox-caption {
-            margin-top: 14px;
             font-family: 'Monument Extended', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             letter-spacing: 2px;
             color: #aaa;
         }
+        .lb-btn {
+            background: #111;
+            border: 1px solid #2b2b2b;
+            color: #fff;
+            padding: 7px 12px;
+            font-family: 'Monument Extended', sans-serif;
+            font-size: 0.65rem;
+            transition: border-color 0.2s ease, transform 0.2s var(--ease);
+        }
+        .lb-btn:hover { border-color: #fff; transform: translateY(-1px); }
 
-        /* --- FOOTER & TOAST --- */
+        /* --- FOOTER & BACK TO TOP --- */
         footer {
             position: relative; z-index: 1;
             padding: 80px 10%; border-top: 1px solid var(--border); text-align: left;
@@ -416,7 +484,6 @@
             color: white;
             text-decoration: none;
             position: relative;
-            transition: transform 0.25s ease-out;
         }
         .contact-link::after {
             content: "";
@@ -426,7 +493,7 @@
             background: #fff;
             transform: scaleX(0);
             transform-origin: right;
-            transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: transform 0.35s var(--ease);
         }
         .contact-link:hover::after {
             transform: scaleX(1);
@@ -440,6 +507,30 @@
             transition: color 0.25s ease;
         }
         .copy-discord:hover { color: #fff; }
+
+        .back-top {
+            position: fixed;
+            bottom: 26px;
+            left: 26px;
+            width: 42px;
+            height: 42px;
+            background: #0f0f0f;
+            border: 1px solid #262626;
+            color: #fff;
+            font-family: 'Monument Extended', sans-serif;
+            font-size: 0.8rem;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px);
+            transition: opacity 0.3s ease, transform 0.3s var(--ease), border-color 0.25s ease;
+        }
+        .back-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .back-top:hover { border-color: #fff; transform: translateY(-3px); }
 
         .toast {
             position: fixed;
@@ -456,7 +547,7 @@
             opacity: 0;
             transform: translateY(14px);
             pointer-events: none;
-            transition: opacity 0.3s ease, transform 0.3s ease;
+            transition: opacity 0.25s ease, transform 0.25s var(--ease);
         }
         .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -471,8 +562,6 @@
 
     <div class="scroll-progress" id="scroll-progress"></div>
     <div class="ambient-bg"></div>
-    <div class="grain-overlay"></div>
-    <div class="ambient-glow" id="ambient-glow"></div>
 
     <div class="cursor-dot" id="cursor-dot"></div>
     <div class="cursor-ring" id="cursor-ring"></div>
@@ -486,11 +575,12 @@
         <div class="loader-percent" id="loader-percent">0%</div>
     </div>
 
-    <nav>
+    <nav id="main-nav">
         <div class="logo-wrap" id="logo-wrap">
             <img src="https://i.imgur.com/NTYLl79.png" alt="Kanapcio" class="nav-avatar">
             <div class="logo" id="nav-logo">KANAPCIO</div>
         </div>
+        <a href="#kontakt" class="nav-quick">KONTAKT ↘</a>
     </nav>
 
     <header>
@@ -505,6 +595,13 @@
             <img src="https://i.imgur.com/NTYLl79.png" alt="Profil Kanapcio">
         </div>
     </header>
+
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <span>MINIATURKI <b>/</b> AVATARY <b>/</b> BANNERY <b>/</b> LOGA <b>/</b> BANNERY MINECRAFT <b>/</b> EMBEDY <b>/</b> KANAPCIO DESIGN <b>/</b></span>
+            <span>MINIATURKI <b>/</b> AVATARY <b>/</b> BANNERY <b>/</b> LOGA <b>/</b> BANNERY MINECRAFT <b>/</b> EMBEDY <b>/</b> KANAPCIO DESIGN <b>/</b></span>
+        </div>
+    </div>
 
     <div class="main-container">
         <div class="tabs-bar">
@@ -521,65 +618,71 @@
         </div>
 
         <div id="miniaturki" class="tab-content gallery is-active">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/i95Jeip.png" alt="M 2"></div><div class="work-desc">Miniaturka #01</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/RI5sSFi.png" alt="M 4"></div><div class="work-desc">Miniaturka #02</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/8D2Qt4w.png" alt="M 5"></div><div class="work-desc">Miniaturka #03</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/cNUS1oc.png" alt="M 10"></div><div class="work-desc">Miniaturka #04</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/hvwhmoO.png" alt="M 11"></div><div class="work-desc">Miniaturka #05</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/Vg7JQs9.png" alt="M 12"></div><div class="work-desc">Miniaturka #06</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/WWHFnYS.png" alt="M 7"></div><div class="work-desc">Miniaturka #07</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/yYsvNDH.png" alt="M 8"></div><div class="work-desc">Miniaturka #08</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/i95Jeip.png" alt="M 2"></div><div class="work-desc">Miniaturka #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/RI5sSFi.png" alt="M 4"></div><div class="work-desc">Miniaturka #02</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/8D2Qt4w.png" alt="M 5"></div><div class="work-desc">Miniaturka #03</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/cNUS1oc.png" alt="M 10"></div><div class="work-desc">Miniaturka #04</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/hvwhmoO.png" alt="M 11"></div><div class="work-desc">Miniaturka #05</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/Vg7JQs9.png" alt="M 12"></div><div class="work-desc">Miniaturka #06</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/WWHFnYS.png" alt="M 7"></div><div class="work-desc">Miniaturka #07</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/yYsvNDH.png" alt="M 8"></div><div class="work-desc">Miniaturka #08</div></div>
         </div>
 
         <div id="avatary" class="tab-content gallery">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/phjiP9n.png" alt="A 1"></div><div class="work-desc">Avatar #01</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/iQ2iXcQ.png" alt="A 2"></div><div class="work-desc">Avatar #02</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/phjiP9n.png" alt="A 1"></div><div class="work-desc">Avatar #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/iQ2iXcQ.png" alt="A 2"></div><div class="work-desc">Avatar #02</div></div>
         </div>
 
         <div id="bannery" class="tab-content gallery">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/qX07APX.png" alt="B 1"></div><div class="work-desc">Banner #01</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/SSvXisM.png" alt="B 2"></div><div class="work-desc">Banner #02</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/jdmILV4.png" alt="B 3"></div><div class="work-desc">Banner #03</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/qX07APX.png" alt="B 1"></div><div class="work-desc">Banner #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/SSvXisM.png" alt="B 2"></div><div class="work-desc">Banner #02</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/jdmILV4.png" alt="B 3"></div><div class="work-desc">Banner #03</div></div>
         </div>
 
         <div id="loga" class="tab-content gallery">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/2jJzfRP.png" alt="L 1"></div><div class="work-desc">Logo #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/2jJzfRP.png" alt="L 1"></div><div class="work-desc">Logo #01</div></div>
         </div>
 
         <div id="bannery-minecraft" class="tab-content gallery">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/ZanuQ67.png" alt="BM 1"></div><div class="work-desc">Banner Minecraft #01</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/lPtBY5r.png" alt="BM 2"></div><div class="work-desc">Banner Minecraft #02</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/ZanuQ67.png" alt="BM 1"></div><div class="work-desc">Banner Minecraft #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/lPtBY5r.png" alt="BM 2"></div><div class="work-desc">Banner Minecraft #02</div></div>
         </div>
 
         <div id="embedy" class="tab-content gallery">
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/iHbKUb4.png" alt="E 1"></div><div class="work-desc">Embed #01</div></div>
-            <div class="work-item"><div class="work-img-wrap"><img src="https://i.imgur.com/TUV0stz.png" alt="E 2"></div><div class="work-desc">Embed #02</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/iHbKUb4.png" alt="E 1"></div><div class="work-desc">Embed #01</div></div>
+            <div class="work-item"><div class="work-img-wrap"><img loading="lazy" src="https://i.imgur.com/TUV0stz.png" alt="E 2"></div><div class="work-desc">Embed #02</div></div>
         </div>
     </div>
 
-    <footer>
+    <footer id="kontakt">
         <p style="color: #444; margin-bottom: 20px;">LET'S CONNECT</p>
-        <a href="mailto:kanapcio.biznes@gmail.com" class="contact-link" id="magnetic-mail">kanapcio.biznes@gmail.com</a>
+        <a href="mailto:kanapcio.biznes@gmail.com" class="contact-link">kanapcio.biznes@gmail.com</a>
         <p>Discord: <strong class="copy-discord" id="copy-discord" title="Kliknij, aby skopiować">kanapcio.</strong></p>
     </footer>
 
+    <button class="back-top" id="back-top" aria-label="Na górę">↑</button>
+
     <div class="lightbox" id="lightbox">
         <img id="lightbox-img" src="" alt="">
-        <div class="lightbox-caption" id="lightbox-caption"></div>
+        <div class="lightbox-bar" onclick="event.stopPropagation()">
+            <button class="lb-btn" id="lb-prev">←</button>
+            <div class="lightbox-caption" id="lightbox-caption"></div>
+            <button class="lb-btn" id="lb-next">→</button>
+        </div>
     </div>
 
     <div class="toast" id="toast">SKOPIOWANO DISCORD</div>
 
     <script>
-        // Text scramble helper
+        // Scramble tekstu (lekka wersja)
         const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
-        function scrambleText(el, finalText, duration = 650) {
+        function scrambleText(el, finalText, duration = 600) {
             if (!el || el.dataset.scrambling === '1') return;
             el.dataset.scrambling = '1';
             const start = performance.now();
             function tick(now) {
-                const progress = Math.min((now - start) / duration, 1);
-                const revealed = Math.floor(progress * finalText.length);
+                const p = Math.min((now - start) / duration, 1);
+                const revealed = Math.floor(p * finalText.length);
                 let out = '';
                 for (let i = 0; i < finalText.length; i++) {
                     if (finalText[i] === ' ') out += ' ';
@@ -587,7 +690,7 @@
                     else out += CHARS[Math.floor(Math.random() * CHARS.length)];
                 }
                 el.textContent = out;
-                if (progress < 1) requestAnimationFrame(tick);
+                if (p < 1) requestAnimationFrame(tick);
                 else {
                     el.textContent = finalText;
                     el.dataset.scrambling = '0';
@@ -596,118 +699,122 @@
             requestAnimationFrame(tick);
         }
 
-        // Preloader
+        // Preloader (GPU scaleX zamiast width)
         let progress = 0;
         const bar = document.getElementById('loader-bar');
         const percent = document.getElementById('loader-percent');
         const preloader = document.getElementById('preloader');
 
         const interval = setInterval(() => {
-            progress += Math.floor(Math.random() * 9) + 4;
+            progress += Math.floor(Math.random() * 10) + 5;
             if (progress >= 100) {
                 progress = 100;
                 clearInterval(interval);
                 setTimeout(() => {
                     preloader.classList.add('hidden');
                     document.querySelectorAll('.scramble-title').forEach((el, idx) => {
-                        setTimeout(() => scrambleText(el, el.dataset.text, 750), idx * 160);
+                        setTimeout(() => scrambleText(el, el.dataset.text, 650), idx * 140);
                     });
-                }, 260);
+                }, 220);
             }
-            bar.style.width = progress + '%';
+            bar.style.transform = `scaleX(${progress / 100})`;
             percent.textContent = progress + '%';
-        }, 38);
+        }, 35);
 
-        // Logo scramble on hover
-        const logoWrap = document.getElementById('logo-wrap');
-        const navLogo = document.getElementById('nav-logo');
-        logoWrap?.addEventListener('mouseenter', () => scrambleText(navLogo, 'KANAPCIO', 450));
+        document.getElementById('logo-wrap')?.addEventListener('mouseenter', () => {
+            scrambleText(document.getElementById('nav-logo'), 'KANAPCIO', 420);
+        });
 
-        // Scroll progress + paralaksa avatara
+        // Scroll progress + nav shrink + back-to-top (zoptymalizowane rAF)
         const scrollBar = document.getElementById('scroll-progress');
-        const heroAvatar = document.querySelector('#hero-avatar-box img');
+        const mainNav = document.getElementById('main-nav');
+        const backTop = document.getElementById('back-top');
+        let scrollTicking = false;
+
         window.addEventListener('scroll', () => {
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-            scrollBar.style.width = pct + '%';
-            if (heroAvatar) {
-                heroAvatar.style.transform = `translateY(${Math.min(window.scrollY * 0.08, 36)}px) scale(1.03)`;
-            }
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                const y = window.scrollY;
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                scrollBar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+                mainNav.classList.toggle('scrolled', y > 30);
+                backTop.classList.toggle('visible', y > 350);
+                scrollTicking = false;
+            });
         }, { passive: true });
 
-        // Magnetyczny avatar w hero + mail
-        function attachMagnet(el, strength = 0.18) {
-            if (!el) return;
-            el.addEventListener('mousemove', (e) => {
-                const r = el.getBoundingClientRect();
-                const dx = (e.clientX - (r.left + r.width / 2)) * strength;
-                const dy = (e.clientY - (r.top + r.height / 2)) * strength;
-                el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Lekki kursor 100% na transform: translate3d
+        const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+        if (isFinePointer) {
+            const dot = document.getElementById('cursor-dot');
+            const ring = document.getElementById('cursor-ring');
+            let mx = -100, my = -100, rx = -100, ry = -100, active = false;
+
+            window.addEventListener('mousemove', (e) => {
+                mx = e.clientX;
+                my = e.clientY;
+                if (!active) {
+                    active = true;
+                    rx = mx; ry = my;
+                    document.body.classList.add('cursor-active');
+                }
+                dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+            }, { passive: true });
+
+            (function loopCursor() {
+                rx += (mx - rx) * 0.2;
+                ry += (my - ry) * 0.2;
+                ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+                requestAnimationFrame(loopCursor);
+            })();
+
+            document.querySelectorAll('a, button').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
             });
-            el.addEventListener('mouseleave', () => {
-                el.style.transform = '';
+            document.querySelectorAll('.work-item').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    ring.textContent = 'PODGLĄD';
+                    document.body.classList.add('cursor-label');
+                });
+                el.addEventListener('mouseleave', () => {
+                    ring.textContent = '';
+                    document.body.classList.remove('cursor-label');
+                });
             });
-        }
-        attachMagnet(document.getElementById('hero-avatar-box'), 0.08);
-        attachMagnet(document.getElementById('magnetic-mail'), 0.16);
-
-        // Kursor + poświata + etykiety
-        const dot = document.getElementById('cursor-dot');
-        const ring = document.getElementById('cursor-ring');
-        const glow = document.getElementById('ambient-glow');
-        let mx = 0, my = 0, rx = 0, ry = 0;
-
-        window.addEventListener('mousemove', (e) => {
-            mx = e.clientX; my = e.clientY;
-            document.body.classList.add('cursor-active');
-            dot.style.left = mx + 'px';
-            dot.style.top = my + 'px';
-            if (glow) {
-                glow.style.left = mx + 'px';
-                glow.style.top = my + 'px';
-            }
-        });
-        (function loopCursor() {
-            rx += (mx - rx) * 0.16;
-            ry += (my - ry) * 0.16;
-            ring.style.left = rx + 'px';
-            ring.style.top = ry + 'px';
-            requestAnimationFrame(loopCursor);
-        })();
-
-        document.querySelectorAll('a, button').forEach(el => {
-            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-        });
-        document.querySelectorAll('.work-item').forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                ring.textContent = 'PODGLĄD';
+            const copyEl = document.getElementById('copy-discord');
+            copyEl?.addEventListener('mouseenter', () => {
+                ring.textContent = 'KOPIUJ';
                 document.body.classList.add('cursor-label');
             });
-            el.addEventListener('mouseleave', () => {
+            copyEl?.addEventListener('mouseleave', () => {
                 ring.textContent = '';
                 document.body.classList.remove('cursor-label');
             });
-        });
-        const copyDiscordEl = document.getElementById('copy-discord');
-        copyDiscordEl?.addEventListener('mouseenter', () => {
-            ring.textContent = 'KOPIUJ';
-            document.body.classList.add('cursor-label');
-        });
-        copyDiscordEl?.addEventListener('mouseleave', () => {
-            ring.textContent = '';
-            document.body.classList.remove('cursor-label');
-        });
+        }
 
         // Kopiowanie Discorda
         const toast = document.getElementById('toast');
-        copyDiscordEl?.addEventListener('click', () => {
+        document.getElementById('copy-discord')?.addEventListener('click', () => {
             navigator.clipboard?.writeText('kanapcio.');
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            setTimeout(() => toast.classList.remove('show'), 1800);
         });
 
-        // Zakładki + przesuwany pasek + licznik
+        // IntersectionObserver dla kart przy scrollowaniu
+        const cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    cardObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+
+        // Zakładki + przesuwany pasek GPU + licznik
         const tabLinks = [...document.querySelectorAll('#tabs-nav a')];
         const tabPanels = [...document.querySelectorAll('.tab-content')];
         const indicator = document.getElementById('tab-indicator');
@@ -715,8 +822,8 @@
 
         function moveIndicator(el) {
             if (!el || !indicator) return;
-            indicator.style.width = el.offsetWidth + 'px';
-            indicator.style.transform = `translateX(${el.offsetLeft}px)`;
+            const scale = el.offsetWidth / 100;
+            indicator.style.transform = `translate3d(${el.offsetLeft}px, 0, 0) scaleX(${scale})`;
         }
 
         function setTab(id) {
@@ -726,9 +833,19 @@
                 const active = p.id === target;
                 p.classList.toggle('is-active', active);
                 if (active) {
-                    revealItems(p);
-                    const count = p.querySelectorAll('.work-item').length;
-                    if (tabCounter) tabCounter.textContent = `[ ${String(count).padStart(2, '0')} ]`;
+                    const items = [...p.querySelectorAll('.work-item')];
+                    items.forEach((item, i) => {
+                        item.classList.remove('revealed');
+                        item.style.transitionDelay = `${Math.min(i * 45, 270)}ms`;
+                        cardObserver.observe(item);
+                    });
+                    if (tabCounter) {
+                        tabCounter.textContent = `[ ${String(items.length).padStart(2, '0')} ]`;
+                        tabCounter.classList.remove('bump');
+                        void tabCounter.offsetWidth;
+                        tabCounter.classList.add('bump');
+                        setTimeout(() => tabCounter.classList.remove('bump'), 250);
+                    }
                 }
             });
             moveIndicator(tabLinks.find(a => a.dataset.tab === target));
@@ -745,40 +862,47 @@
         window.addEventListener('resize', () => moveIndicator(document.querySelector('#tabs-nav a.active')));
         setTab(location.hash.replace('#', '') || 'miniaturki');
 
-        // Stagger reveal + tilt 3D + refleks na karcie
-        function revealItems(container) {
-            const items = [...container.querySelectorAll('.work-item')];
-            items.forEach((item, i) => {
-                item.classList.remove('revealed');
-                setTimeout(() => item.classList.add('revealed'), 60 * i);
-            });
+        // Lightbox z przełączaniem strzałkami
+        const lightbox = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lightbox-img');
+        const lbCap = document.getElementById('lightbox-caption');
+        let currentList = [];
+        let currentIndex = 0;
+
+        function showSlide(idx) {
+            if (!currentList.length) return;
+            currentIndex = (idx + currentList.length) % currentList.length;
+            lightbox.classList.add('switching');
+            setTimeout(() => {
+                lbImg.src = currentList[currentIndex].src;
+                lbCap.textContent = currentList[currentIndex].desc;
+                lightbox.classList.remove('switching');
+            }, 130);
         }
 
         document.querySelectorAll('.work-item').forEach(item => {
-            item.addEventListener('mousemove', (e) => {
-                const r = item.getBoundingClientRect();
-                const px = (e.clientX - r.left) / r.width;
-                const py = (e.clientY - r.top) / r.height;
-                item.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
-                item.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-                item.style.transform = `perspective(900px) rotateX(${(-(py - 0.5) * 7).toFixed(2)}deg) rotateY(${((px - 0.5) * 7).toFixed(2)}deg) translateY(-4px)`;
-            });
-            item.addEventListener('mouseleave', () => {
-                item.style.transform = '';
-            });
             item.addEventListener('click', () => {
-                const img = item.querySelector('img');
-                const desc = item.querySelector('.work-desc')?.textContent || '';
-                document.getElementById('lightbox-img').src = img.src;
-                document.getElementById('lightbox-caption').textContent = desc;
-                document.getElementById('lightbox').classList.add('open');
+                const panel = item.closest('.tab-content');
+                const items = [...panel.querySelectorAll('.work-item')];
+                currentList = items.map(el => ({
+                    src: el.querySelector('img').src,
+                    desc: el.querySelector('.work-desc')?.textContent || ''
+                }));
+                currentIndex = items.indexOf(item);
+                lbImg.src = currentList[currentIndex].src;
+                lbCap.textContent = currentList[currentIndex].desc;
+                lightbox.classList.add('open');
             });
         });
 
-        const lightbox = document.getElementById('lightbox');
+        document.getElementById('lb-prev').addEventListener('click', () => showSlide(currentIndex - 1));
+        document.getElementById('lb-next').addEventListener('click', () => showSlide(currentIndex + 1));
         lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
         window.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('open')) return;
             if (e.key === 'Escape') lightbox.classList.remove('open');
+            if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+            if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
         });
     </script>
 </body>
