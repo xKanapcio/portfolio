@@ -19,6 +19,7 @@
             --text-gray: #666;
             --border: #1a1a1a;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -32,10 +33,21 @@
         }
 
         @media (pointer: fine) {
-            body, a, button, .work-item, .copy-discord { cursor: none; }
+            body, a, button, .work-item, .copy-discord, .nav-avatar { cursor: none; }
         }
 
-        /* --- STATYCZNA SIATKA W TLE (ZERO LAGÓW) --- */
+        /* --- TRYB EASTER EGG (FULL COLOR) --- */
+        body.easter-color .work-item img,
+        body.easter-color .hero-avatar-box img,
+        body.easter-color .nav-avatar {
+            filter: grayscale(0) contrast(1.05) !important;
+        }
+        body.easter-color .hero-avatar-box,
+        body.easter-color .work-item:hover {
+            border-color: #ffffff;
+        }
+
+        /* --- STATYCZNA SIATKA W TLE --- */
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -58,7 +70,7 @@
             border-radius: 50%;
             opacity: 0;
             will-change: transform;
-            transition: opacity 0.2s ease, width 0.25s var(--ease), height 0.25s var(--ease), background 0.2s ease, border-color 0.2s ease;
+            transition: opacity 0.2s ease, width 0.28s var(--spring), height 0.28s var(--spring), margin 0.28s var(--spring), background 0.2s ease, border-color 0.2s ease;
         }
         .cursor-dot {
             width: 7px; height: 7px;
@@ -120,13 +132,13 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.5s var(--ease), visibility 0.5s var(--ease), transform 0.6s var(--ease);
+            transition: opacity 0.55s var(--ease), visibility 0.55s var(--ease), transform 0.65s var(--ease);
         }
         #preloader.hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: translateY(-16px);
+            transform: translateY(-18px);
         }
         .loader-avatar {
             width: 132px; height: 132px;
@@ -171,7 +183,7 @@
             display: flex; justify-content: space-between; align-items: center;
             z-index: 1000; background: rgba(5, 5, 5, 0.94);
             border-bottom: 1px solid var(--border);
-            transition: padding 0.3s var(--ease), border-color 0.3s ease;
+            transition: padding 0.35s var(--ease), border-color 0.35s ease;
         }
         nav.scrolled {
             padding: 13px 5%;
@@ -181,9 +193,17 @@
         .nav-avatar {
             width: 34px; height: 34px; object-fit: cover;
             filter: grayscale(1) contrast(1.15); border: 1px solid #2a2a2a;
-            transition: transform 0.35s var(--ease), border-color 0.35s ease;
+            transition: transform 0.4s var(--spring), border-color 0.35s ease, filter 0.4s ease;
         }
         .logo-wrap:hover .nav-avatar { transform: rotate(-8deg) scale(1.08); border-color: #777; }
+        .nav-avatar.spin-secret {
+            animation: secretSpin 0.85s var(--spring);
+        }
+        @keyframes secretSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(190deg) scale(1.28); border-color: #fff; }
+            100% { transform: rotate(360deg) scale(1); }
+        }
         .logo { font-family: 'Monument Extended', sans-serif; font-size: 1.1rem; letter-spacing: 2px; }
         .nav-quick {
             font-family: 'Monument Extended', sans-serif;
@@ -191,9 +211,9 @@
             letter-spacing: 1.5px;
             color: #777;
             text-decoration: none;
-            transition: color 0.25s ease, transform 0.25s var(--ease);
+            transition: color 0.25s ease, transform 0.3s var(--spring);
         }
-        .nav-quick:hover { color: #fff; transform: translateY(-1px); }
+        .nav-quick:hover { color: #fff; transform: translateY(-2px); }
 
         /* --- HERO --- */
         header {
@@ -211,8 +231,9 @@
         .hero-line {
             display: inline-block;
             opacity: 0;
-            transform: translateY(26px);
-            animation: heroReveal 0.85s var(--ease) forwards;
+            transform: translateY(28px);
+            filter: blur(6px);
+            animation: heroReveal 0.9s var(--ease) forwards;
         }
         .hero-line:nth-child(1) { animation-delay: 0.2s; }
         .hero-line:nth-child(3) { animation-delay: 0.34s; }
@@ -220,10 +241,11 @@
             color: #777;
             opacity: 0;
             transform: translateY(14px);
-            animation: heroReveal 0.8s var(--ease) 0.48s forwards;
+            filter: blur(4px);
+            animation: heroReveal 0.85s var(--ease) 0.48s forwards;
         }
         @keyframes heroReveal {
-            to { opacity: 1; transform: translateY(0); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
         }
 
         .hero-avatar-box {
@@ -231,9 +253,14 @@
             background: var(--card-bg); border: 1px solid #222; overflow: hidden;
             position: relative;
             opacity: 0;
-            animation: heroReveal 0.9s var(--ease) 0.3s forwards;
-            transition: border-color 0.35s ease;
+            animation: heroReveal 0.95s var(--ease) 0.3s forwards, borderBreath 4.5s ease-in-out 1.2s infinite alternate;
+            transition: border-color 0.35s ease, transform 0.45s var(--ease);
         }
+        @keyframes borderBreath {
+            from { border-color: #202020; }
+            to { border-color: #464646; }
+        }
+        .hero-avatar-box:hover { transform: translateY(-5px); border-color: #777; }
         .hero-avatar-box::before,
         .hero-avatar-box::after {
             content: "";
@@ -242,7 +269,7 @@
             border-color: #fff;
             border-style: solid;
             opacity: 0;
-            transition: opacity 0.3s ease, transform 0.35s var(--ease);
+            transition: opacity 0.3s ease, transform 0.4s var(--spring);
             z-index: 2;
             pointer-events: none;
         }
@@ -258,16 +285,15 @@
         }
         .hero-avatar-box:hover::before,
         .hero-avatar-box:hover::after {
-            opacity: 0.85;
+            opacity: 0.9;
             transform: translate(0, 0);
         }
-        .hero-avatar-box:hover { border-color: #555; }
         .hero-avatar-box img {
             width: 100%; height: 100%; object-fit: cover; display: block;
             filter: grayscale(1) contrast(1.15);
-            transition: transform 0.55s var(--ease);
+            transition: transform 0.65s var(--ease), filter 0.45s ease;
         }
-        .hero-avatar-box:hover img { transform: scale(1.04); }
+        .hero-avatar-box:hover img { transform: scale(1.045); }
 
         /* --- MARQUEE PASEK --- */
         .marquee {
@@ -324,10 +350,10 @@
             text-decoration: none; color: var(--text-gray);
             font-family: 'Monument Extended', sans-serif;
             font-size: 0.78rem;
-            transition: color 0.25s ease, transform 0.25s var(--ease);
+            transition: color 0.25s ease, transform 0.3s var(--spring);
             white-space: nowrap;
         }
-        .tabs-nav a:hover, .tabs-nav a.active { color: white; transform: translateY(-1px); }
+        .tabs-nav a:hover, .tabs-nav a.active { color: white; transform: translateY(-2px); }
         .tab-indicator {
             position: absolute;
             bottom: 0; left: 0;
@@ -335,7 +361,7 @@
             background: var(--accent);
             transform-origin: left;
             will-change: transform;
-            transition: transform 0.38s var(--ease);
+            transition: transform 0.45s var(--spring);
         }
         .tab-counter {
             font-family: 'Monument Extended', sans-serif;
@@ -343,17 +369,17 @@
             color: #555;
             padding-bottom: 18px;
             white-space: nowrap;
-            transition: transform 0.25s var(--ease), color 0.25s ease;
+            transition: transform 0.3s var(--spring), color 0.25s ease;
         }
-        .tab-counter.bump { transform: scale(1.12); color: #fff; }
+        .tab-counter.bump { transform: scale(1.18); color: #fff; }
 
         .tab-content { display: none; }
         .tab-content.is-active {
             display: grid;
-            animation: tabSwap 0.4s var(--ease) forwards;
+            animation: tabSwap 0.45s var(--ease) forwards;
         }
         @keyframes tabSwap {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -370,12 +396,14 @@
             flex-direction: column;
             position: relative;
             opacity: 0;
-            transform: translateY(24px) scale(0.985);
-            will-change: transform, opacity;
-            transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.3s ease;
+            filter: blur(5px);
+            transform: translateY(26px) scale(0.98);
+            will-change: transform, opacity, filter;
+            transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), filter 0.6s var(--ease), border-color 0.3s ease;
         }
         .work-item.revealed {
             opacity: 1;
+            filter: blur(0);
             transform: translateY(0) scale(1);
         }
         .work-item:hover {
@@ -389,7 +417,7 @@
             inset: 0;
             background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%);
             transform: translateX(-130%);
-            transition: transform 0.7s var(--ease);
+            transition: transform 0.75s var(--ease);
             pointer-events: none;
         }
         .work-item:hover .work-img-wrap::after { transform: translateX(130%); }
@@ -397,7 +425,7 @@
         .work-item img {
             width: 100%; height: auto; display: block;
             filter: grayscale(1);
-            transition: filter 0.4s ease, transform 0.55s var(--ease);
+            transition: filter 0.45s ease, transform 0.6s var(--ease);
         }
         .work-item:hover img { filter: grayscale(0); transform: scale(1.045); }
 
@@ -416,7 +444,7 @@
         .work-desc::after {
             content: "↗";
             color: #444;
-            transition: transform 0.3s var(--ease), color 0.3s ease;
+            transition: transform 0.35s var(--spring), color 0.3s ease;
         }
         .work-item:hover .work-desc::after {
             color: #fff;
@@ -436,18 +464,18 @@
             padding: 28px;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
         }
         .lightbox.open { opacity: 1; visibility: visible; }
         .lightbox img {
             max-width: min(92vw, 1180px);
             max-height: 76vh;
             border: 1px solid #333;
-            transform: scale(0.95);
-            transition: transform 0.3s var(--ease), opacity 0.2s ease;
+            transform: scale(0.94);
+            transition: transform 0.38s var(--spring), opacity 0.2s ease;
         }
         .lightbox.open img { transform: scale(1); }
-        .lightbox.switching img { opacity: 0.35; transform: scale(0.97); }
+        .lightbox.switching img { opacity: 0.35; transform: scale(0.96); }
         .lightbox-bar {
             margin-top: 16px;
             display: flex;
@@ -467,14 +495,21 @@
             padding: 7px 12px;
             font-family: 'Monument Extended', sans-serif;
             font-size: 0.65rem;
-            transition: border-color 0.2s ease, transform 0.2s var(--ease);
+            transition: border-color 0.2s ease, transform 0.25s var(--spring);
         }
-        .lb-btn:hover { border-color: #fff; transform: translateY(-1px); }
+        .lb-btn:hover { border-color: #fff; transform: translateY(-2px); }
 
         /* --- FOOTER & BACK TO TOP --- */
         footer {
             position: relative; z-index: 1;
             padding: 80px 10%; border-top: 1px solid var(--border); text-align: left;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+        }
+        footer.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
         .contact-link {
             font-size: clamp(1.15rem, 3vw, 1.8rem);
@@ -523,7 +558,7 @@
             opacity: 0;
             pointer-events: none;
             transform: translateY(14px);
-            transition: opacity 0.3s ease, transform 0.3s var(--ease), border-color 0.25s ease;
+            transition: opacity 0.3s ease, transform 0.35s var(--spring), border-color 0.25s ease;
         }
         .back-top.visible {
             opacity: 1;
@@ -537,19 +572,19 @@
             bottom: 26px;
             right: 26px;
             background: #111;
-            border: 1px solid #333;
+            border: 1px solid #444;
             color: #fff;
-            padding: 12px 18px;
+            padding: 13px 18px;
             font-family: 'Monument Extended', sans-serif;
             font-size: 0.68rem;
             letter-spacing: 1.5px;
             z-index: 10002;
             opacity: 0;
-            transform: translateY(14px);
+            transform: translateY(14px) scale(0.96);
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s var(--ease);
+            transition: opacity 0.28s ease, transform 0.35s var(--spring);
         }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.show { opacity: 1; transform: translateY(0) scale(1); }
 
         @media (max-width: 820px) {
             header { flex-direction: column-reverse; align-items: flex-start; gap: 28px; padding: 30px 6%; }
@@ -577,7 +612,7 @@
 
     <nav id="main-nav">
         <div class="logo-wrap" id="logo-wrap">
-            <img src="https://i.imgur.com/NTYLl79.png" alt="Kanapcio" class="nav-avatar">
+            <img src="https://i.imgur.com/NTYLl79.png" alt="Kanapcio" class="nav-avatar" id="nav-avatar">
             <div class="logo" id="nav-logo">KANAPCIO</div>
         </div>
         <a href="#kontakt" class="nav-quick">KONTAKT ↘</a>
@@ -586,8 +621,8 @@
     <header>
         <div class="hero-text">
             <h1>
-                <span class="hero-line scramble-title" data-text="PROFESSIONAL">PROFESSIONAL</span><br>
-                <span class="hero-line scramble-title" data-text="DESIGNER">DESIGNER</span>
+                <span class="hero-line scramble-title" id="hero-line-1" data-text="PROFESSIONAL">PROFESSIONAL</span><br>
+                <span class="hero-line scramble-title" id="hero-line-2" data-text="DESIGNER">DESIGNER</span>
             </h1>
             <p class="hero-sub">Grafik, który robi robotę. Wybierz kategorię poniżej.</p>
         </div>
@@ -674,7 +709,17 @@
     <div class="toast" id="toast">SKOPIOWANO DISCORD</div>
 
     <script>
-        // Scramble tekstu (lekka wersja)
+        // Toast helper
+        const toast = document.getElementById('toast');
+        let toastTimer = null;
+        function showToast(msg, duration = 2200) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        // Scramble tekstu
         const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
         function scrambleText(el, finalText, duration = 600) {
             if (!el || el.dataset.scrambling === '1') return;
@@ -699,7 +744,7 @@
             requestAnimationFrame(tick);
         }
 
-        // Preloader (GPU scaleX zamiast width)
+        // Preloader
         let progress = 0;
         const bar = document.getElementById('loader-bar');
         const percent = document.getElementById('loader-percent');
@@ -721,11 +766,51 @@
             percent.textContent = progress + '%';
         }, 35);
 
-        document.getElementById('logo-wrap')?.addEventListener('mouseenter', () => {
+        document.getElementById('nav-logo')?.addEventListener('mouseenter', () => {
             scrambleText(document.getElementById('nav-logo'), 'KANAPCIO', 420);
         });
 
-        // Scroll progress + nav shrink + back-to-top (zoptymalizowane rAF)
+        // EASTER EGG #1: Wpisz "kanapcio" na klawiaturze -> tryb FULL COLOR
+        let keyBuffer = '';
+        const h1Line1 = document.getElementById('hero-line-1');
+        const h1Line2 = document.getElementById('hero-line-2');
+        window.addEventListener('keydown', (e) => {
+            if (e.key.length !== 1) return;
+            keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-8);
+            if (keyBuffer === 'kanapcio') {
+                const active = document.body.classList.toggle('easter-color');
+                if (active) {
+                    scrambleText(h1Line1, 'KANAPCIO', 500);
+                    scrambleText(h1Line2, 'FULL COLOR', 500);
+                    showToast('SECRET: TRYB FULL COLOR ON', 2600);
+                } else {
+                    scrambleText(h1Line1, 'PROFESSIONAL', 500);
+                    scrambleText(h1Line2, 'DESIGNER', 500);
+                    showToast('TRYB MONOCHROME ON', 2000);
+                }
+                keyBuffer = '';
+            }
+        });
+
+        // EASTER EGG #2: 5 kliknięć w mały avatar w nawigacji
+        const navAvatar = document.getElementById('nav-avatar');
+        let avatarClicks = 0;
+        let avatarResetTimer = null;
+        navAvatar?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            avatarClicks++;
+            clearTimeout(avatarResetTimer);
+            avatarResetTimer = setTimeout(() => { avatarClicks = 0; }, 1400);
+            if (avatarClicks >= 5) {
+                avatarClicks = 0;
+                navAvatar.classList.remove('spin-secret');
+                void navAvatar.offsetWidth;
+                navAvatar.classList.add('spin-secret');
+                showToast('ZNALAZŁEŚ SEKRET! KOD: KANAPCIO20 (-20%)', 4000);
+            }
+        });
+
+        // Scroll progress + nav shrink + back-to-top
         const scrollBar = document.getElementById('scroll-progress');
         const mainNav = document.getElementById('main-nav');
         const backTop = document.getElementById('back-top');
@@ -746,9 +831,8 @@
 
         backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-        // Lekki kursor 100% na transform: translate3d
-        const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-        if (isFinePointer) {
+        // Lekki kursor GPU
+        if (window.matchMedia('(pointer: fine)').matches) {
             const dot = document.getElementById('cursor-dot');
             const ring = document.getElementById('cursor-ring');
             let mx = -100, my = -100, rx = -100, ry = -100, active = false;
@@ -765,8 +849,8 @@
             }, { passive: true });
 
             (function loopCursor() {
-                rx += (mx - rx) * 0.2;
-                ry += (my - ry) * 0.2;
+                rx += (mx - rx) * 0.22;
+                ry += (my - ry) * 0.22;
                 ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
                 requestAnimationFrame(loopCursor);
             })();
@@ -797,24 +881,24 @@
         }
 
         // Kopiowanie Discorda
-        const toast = document.getElementById('toast');
         document.getElementById('copy-discord')?.addEventListener('click', () => {
             navigator.clipboard?.writeText('kanapcio.');
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 1800);
+            showToast('SKOPIOWANO DISCORD', 1800);
         });
 
-        // IntersectionObserver dla kart przy scrollowaniu
-        const cardObserver = new IntersectionObserver((entries) => {
+        // IntersectionObserver dla kart oraz stopki
+        const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('revealed');
-                    cardObserver.unobserve(entry.target);
+                    entry.target.classList.add(entry.target.tagName === 'FOOTER' ? 'visible' : 'revealed');
+                    revealObserver.unobserve(entry.target);
                 }
             });
         }, { threshold: 0.08 });
 
-        // Zakładki + przesuwany pasek GPU + licznik
+        revealObserver.observe(document.getElementById('kontakt'));
+
+        // Zakładki + przesuwany pasek + licznik
         const tabLinks = [...document.querySelectorAll('#tabs-nav a')];
         const tabPanels = [...document.querySelectorAll('.tab-content')];
         const indicator = document.getElementById('tab-indicator');
@@ -837,7 +921,7 @@
                     items.forEach((item, i) => {
                         item.classList.remove('revealed');
                         item.style.transitionDelay = `${Math.min(i * 45, 270)}ms`;
-                        cardObserver.observe(item);
+                        revealObserver.observe(item);
                     });
                     if (tabCounter) {
                         tabCounter.textContent = `[ ${String(items.length).padStart(2, '0')} ]`;
